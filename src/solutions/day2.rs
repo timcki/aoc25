@@ -1,58 +1,46 @@
-use std::fs;
+use super::Day;
+use crate::day;
 
-pub struct Day2 {
-    data: String,
+fn invalid_id(n: &i64) -> bool {
+    let s = n.to_string();
+    s.len() % 2 == 0 && s[..s.len() / 2] == s[s.len() / 2..]
 }
 
-fn divisors_desc(n: usize) -> impl Iterator<Item = usize> {
-    (1..n).rev().filter(move |&i| n % i == 0)
+fn new_invalid_id(n: &i64) -> bool {
+    let s = n.to_string();
+    let b = s.as_bytes();
+    (1..s.len())
+        .rev()
+        .filter(|&d| s.len() % d == 0)
+        .any(|d| b.chunks(d).all(|c| c == &b[..d]))
 }
 
-fn invalid_id(id: &i64) -> bool {
-    let str_id = id.to_string();
-    if str_id.len() % 2 != 0 {
-        return false;
+day!(Day2, 2, Vec<(i64, i64)>);
+
+impl Day for Day2 {
+    type Parsed = Vec<(i64, i64)>;
+
+    fn parse(input: &'static str) -> Self::Parsed {
+        input
+            .split(',')
+            .map(|range| {
+                let (n1, n2) = range.split_once('-').unwrap();
+                let (n1, n2) = (n1.parse::<i64>().unwrap(), n2.parse::<i64>().unwrap());
+                (n1, n2)
+            })
+            .collect()
     }
-    let (left, right) = str_id.split_at(str_id.len() / 2);
-    left == right
-}
-
-fn new_invalid_id(id: &i64) -> bool {
-    let str_id = id.to_string();
-    for div in divisors_desc(str_id.len()) {
-        let chars = str_id.chars().collect::<Vec<char>>();
-        let seqs = chars.chunks(div).collect::<Vec<_>>();
-        if seqs.iter().all(|&seq| seq == seqs[0]) {
-            return true;
-        }
-    }
-    false
-}
-
-impl Day2 {
-    pub fn new(path: &str) -> Self {
-        Self {
-            data: fs::read_to_string(path).expect("failed to read input file"),
-        }
-    }
-
-    pub fn part1(&self) -> i64 {
-        self.data.split(',').fold(0, |acc, range| {
-            let (n1, n2) = range.split_once('-').unwrap();
-            println!("Range: {}-{}", n1, n2);
-            let (n1, n2) = (n1.parse::<i64>().unwrap(), n2.parse::<i64>().unwrap());
-            println!("Range: {}-{}", n1, n2);
-            (n1..=n2).filter(|x| invalid_id(x)).sum::<i64>() + acc
+    // 19386344315
+    fn part1(&self) -> i64 {
+        self.data.iter().fold(0, |acc, (n1, n2)| {
+            (*n1..=*n2).filter(|x| invalid_id(x)).sum::<i64>() + acc
         })
     }
 
-    pub fn part2(&self) -> i64 {
-        self.data.split(',').fold(0, |acc, range| {
-            let (n1, n2) = range.split_once('-').unwrap();
-            println!("Range: {}-{}", n1, n2);
-            let (n1, n2) = (n1.parse::<i64>().unwrap(), n2.parse::<i64>().unwrap());
-            println!("Range: {}-{}", n1, n2);
-            (n1..=n2).filter(|x| new_invalid_id(x)).sum::<i64>() + acc
+    // 34421651192
+    fn part2(&self) -> i64 {
+        self.data.iter().fold(0, |acc, (n1, n2)| {
+            (*n1..=*n2).filter(|x| new_invalid_id(x)).sum::<i64>() + acc
         })
     }
 }
