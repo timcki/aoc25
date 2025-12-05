@@ -43,6 +43,7 @@ fn run_day(day: u32, args: &Args) {
         1 => run(Day1::new(args.test), day, args),
         2 => run(Day2::new(args.test), day, args),
         3 => run(Day3::new(args.test), day, args),
+        4 => run(Day4::new(args.test), day, args),
         d => eprintln!("Day {} not implemented", d),
     }
 }
@@ -51,7 +52,7 @@ fn main() {
     let args = Args::parse();
 
     if args.all {
-        for day in 1..=3 {
+        for day in 1..=4 {
             run_day(day, &args);
         }
     } else if let Some(day) = args.day {
